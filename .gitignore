@@ -1,0 +1,29 @@
+# .NET build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+
+# ETL 
+staging/
+logs/
+**/staging/
+**/logs/
+
+# Secretos locales
+appsettings.*.Local.json
+secrets.json
+.env
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+.claude/
+~$*
+*.tmp
+
+# Carpeta de scripts SQL (no subir a GitHub)
+scripts/
