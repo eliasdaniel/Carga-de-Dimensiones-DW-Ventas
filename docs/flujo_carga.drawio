@@ -1,0 +1,50 @@
+<mxfile host="app.diagrams.net" version="24.0.0">
+  <diagram name="Flujo de Carga de Dimensiones" id="carga-dim">
+    <mxGraphModel dx="1400" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="t1" value="Flujo de Carga de Dimensiones - DW_Ventas (Fase L)" style="text;html=1;fontSize=18;fontStyle=1;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Fila principal -->
+        <mxCell id="csv" value="Archivos CSV&#10;customers · products · orders" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="loader" value="Loader .NET&#10;DimCustomer / DimProduct / DimDateLoader" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#6366f1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="94" width="220" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="stg" value="stg.DimCustomer&#10;stg.DimProduct&#10;stg.DimDate" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#ca8a04;" vertex="1" parent="1">
+          <mxGeometry x="580" y="90" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sp" value="usp_LoadDim*&#10;MERGE (upsert idempotente)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ecfeff;strokeColor=#0891b2;" vertex="1" parent="1">
+          <mxGeometry x="840" y="94" width="200" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="dim" value="dbo.DimCustomer&#10;dbo.DimProduct&#10;dbo.DimDate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="90" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Fila secundaria: consumo -->
+        <mxCell id="api" value="AnalisisVentas.Api&#10;/api/dimensiones/resumen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="280" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ef" value="Entity Framework Core&#10;consultas / verificación" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf2f8;strokeColor=#db2777;" vertex="1" parent="1">
+          <mxGeometry x="840" y="280" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="opt" value="Optimización&#10;Índices no-clustered (AltKey / DateKey)  ·  SqlBulkCopy por lotes  ·  SP con MERGE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2ff;strokeColor=#6366f1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="284" width="480" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Flechas -->
+        <mxCell id="a1" value="leer" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;rounded=0;" edge="1" parent="1" source="csv" target="loader"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a2" value="SqlBulkCopy (ADO.NET)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;rounded=0;" edge="1" parent="1" source="loader" target="stg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a3" value="EXEC" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;rounded=0;" edge="1" parent="1" source="stg" target="sp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a4" value="MERGE" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;rounded=0;" edge="1" parent="1" source="sp" target="dim"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a5" value="lee" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;rounded=0;" edge="1" parent="1" source="dim" target="api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="a6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;rounded=0;" edge="1" parent="1" source="api" target="ef"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

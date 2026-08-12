@@ -21,7 +21,8 @@ public sealed class DimensionesController(DwVentasDbContext db) : ControllerBase
         {
             DimCustomer = await db.DimClientes.CountAsync(ct),
             DimProduct = await db.DimProductos.CountAsync(ct),
-            DimDate = await db.DimFechas.CountAsync(ct)
+            DimDate = await db.DimFechas.CountAsync(ct),
+            FactSales = await db.FactVentas.CountAsync(ct)
         };
         return Ok(resumen);
     }

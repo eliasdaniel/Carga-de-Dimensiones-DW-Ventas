@@ -24,6 +24,7 @@ public sealed class Worker(
     IFileReaderRepository<ProductoApi> api,
     IStagingWriter stagingWriter,
     IEnumerable<IDimensionLoader> dimensionLoaders,
+    IEnumerable<IFactLoader> factLoaders,
     IHostApplicationLifetime lifetime,
     IConfiguration configuration,
     ILogger<Worker> logger) : BackgroundService
@@ -60,7 +61,10 @@ public sealed class Worker(
             await RunExtractionAsync(cancellationToken);
 
         if (!string.Equals(mode, "Extract", StringComparison.OrdinalIgnoreCase))
+        {
             await RunDimensionLoadAsync(cancellationToken);
+            await RunFactLoadAsync(cancellationToken); // los hechos van DESPUÉS de las dimensiones
+        }
 
         overall.Stop();
         logger.LogInformation("=== Corrida ({Mode}) finalizada en {Ms} ms ===", mode, overall.ElapsedMilliseconds);
@@ -101,6 +105,26 @@ public sealed class Worker(
             catch (Exception ex)
             {
                 logger.LogError(ex, "[{Dim}] FALLO en la carga.", loader.Dimension);
+            }
+        }
+    }
+
+    /// <summary>Fase L (hechos): limpia y carga las tablas de hechos tras las dimensiones.</summary>
+    private async Task RunFactLoadAsync(CancellationToken cancellationToken)
+    {
+        logger.LogInformation("--- Fase de CARGA DE HECHOS ---");
+        foreach (var loader in factLoaders)
+        {
+            try
+            {
+                var r = await loader.LoadAsync(cancellationToken);
+                logger.LogInformation("[{Fact}] insertadas={Ins} (origen={Src}) en {Ms} ms.",
+                    r.Dimension, r.Inserted, r.SourceRows, r.Elapsed.TotalMilliseconds);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "[{Fact}] FALLO en la carga.", loader.Fact);
             }
         }
     }

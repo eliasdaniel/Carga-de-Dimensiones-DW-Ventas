@@ -1,4 +1,5 @@
 using AnalisisVentas.Data.Entities.Dwh.Dimensions;
+using AnalisisVentas.Data.Entities.Dwh.Facts;
 using Microsoft.EntityFrameworkCore;
 
 namespace AnalisisVentas.Data.Persistence.Dwh;
@@ -15,6 +16,7 @@ public sealed class DwVentasDbContext(DbContextOptions<DwVentasDbContext> option
     public DbSet<DimCliente> DimClientes => Set<DimCliente>();
     public DbSet<DimProducto> DimProductos => Set<DimProducto>();
     public DbSet<DimFecha> DimFechas => Set<DimFecha>();
+    public DbSet<FactVenta> FactVentas => Set<FactVenta>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +39,13 @@ public sealed class DwVentasDbContext(DbContextOptions<DwVentasDbContext> option
             e.HasKey(x => x.DateKey);
             // El modelo de lectura mapea un subconjunto de columnas del DW
             // (QuarterName, YearMonth, YearQuarter no se necesitan en consultas).
+        });
+
+        // FactSales no tiene clave primaria: entidad sin clave (solo lectura).
+        modelBuilder.Entity<FactVenta>(e =>
+        {
+            e.ToTable("FactSales");
+            e.HasNoKey();
         });
     }
 }

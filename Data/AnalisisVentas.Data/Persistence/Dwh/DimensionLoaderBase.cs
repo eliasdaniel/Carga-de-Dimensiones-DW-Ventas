@@ -63,4 +63,31 @@ public abstract class DimensionLoaderBase(IConfiguration configuration)
         }
         return (inserted, updated);
     }
+
+    /// <summary>Ejecuta un SP que no devuelve resultado (p. ej. la limpieza previa).</summary>
+    protected static async Task ExecNonQuerySpAsync(
+        SqlConnection connection, string storedProcedure, CancellationToken ct)
+    {
+        await using var cmd = new SqlCommand(storedProcedure, connection)
+        {
+            CommandType = CommandType.StoredProcedure,
+            CommandTimeout = 300
+        };
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>Ejecuta un SP que devuelve una única columna con un conteo.</summary>
+    protected static async Task<int> ExecCountSpAsync(
+        SqlConnection connection, string storedProcedure, CancellationToken ct)
+    {
+        await using var cmd = new SqlCommand(storedProcedure, connection)
+        {
+            CommandType = CommandType.StoredProcedure,
+            CommandTimeout = 300
+        };
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        if (await reader.ReadAsync(ct))
+            return reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
+        return 0;
+    }
 }

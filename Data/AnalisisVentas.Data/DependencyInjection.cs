@@ -61,6 +61,9 @@ public static class DependencyInjection
         services.AddSingleton<IDimensionLoader, DimProductLoader>();
         services.AddSingleton<IDimensionLoader, DimDateLoader>();
 
+        // --- Fase LOAD: cargadores de hechos (limpieza previa + JOIN a dimensiones) ---
+        services.AddSingleton<IFactLoader, FactSalesLoader>();
+
         // --- EF Core: contexto de lectura/verificación del DW ---
         services.AddDbContext<DwVentasDbContext>(o =>
             o.UseSqlServer(configuration.GetConnectionString("DwVentas")));
